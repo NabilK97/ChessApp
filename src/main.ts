@@ -6,11 +6,12 @@ import { h, clear } from './dom';
 import { mountReview } from './views/review';
 import { mountPlay } from './views/play';
 import { mountPuzzles } from './views/puzzles';
+import { mountAnalyse } from './views/analyse';
 import { settings, saveSettings, clearMistakes, allMistakes } from './store';
 import { fetchUserRating } from './lichess';
 
 const app = document.getElementById('app')!;
-const views: Record<string, (el: HTMLElement) => void> = { review: mountReview, play: mountPlay, puzzles: mountPuzzles, settings: mountSettings };
+const views: Record<string, (el: HTMLElement) => void> = { review: mountReview, play: mountPlay, puzzles: mountPuzzles, analyse: mountAnalyse, settings: mountSettings };
 
 function show(tab: string) {
   document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -50,7 +51,7 @@ function mountSettings(el: HTMLElement) {
       h('label', {}, 'Lichess API token ', h('a', { href: 'https://lichess.org/account/oauth/token/create?scopes[]=puzzle:read&description=Chess+Coach', target: '_blank' }, '(create one)'), token),
       h('p', { class: 'small muted' }, 'Recommended. Lichess now requires a login for the opening explorer, which the bot uses to play real human opening moves at your level. With the puzzle:read scope, puzzles also skip ones you have already seen. Stored only in this browser.'),
       h('label', {}, 'Anthropic API key for the Claude coach ', h('a', { href: 'https://platform.claude.com/settings/keys', target: '_blank' }, '(get one)'), key),
-      h('p', { class: 'small muted' }, 'Optional. Stored only in this browser and sent only to the Anthropic API when you click “Explain this”. Without it you still get the automatic explanations.'),
+      h('p', { class: 'small muted' }, 'Optional. Stored only in this browser and sent only to the Anthropic API when you ask the coach (\u201cExplain this\u201d on a mistake, or \u201cTalk me through it\u201d under Explain this position). Without it you still get the automatic engine and positional explanations.'),
       h('button', { class: 'primary', onclick: save }, 'Save'),
       msg,
       h('hr'),

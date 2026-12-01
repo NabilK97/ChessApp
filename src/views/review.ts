@@ -6,6 +6,8 @@ import { settings, saveSettings, saveMistake, updateMistake, THEME_LABELS, type 
 import { explainMistake, coachAvailable } from '../coach';
 import { fmtEval, winPct } from '../engine';
 import { parsePgn, startingPosition } from 'chessops/pgn';
+import { coachPanel } from '../coachPanel';
+import { openInAnalysis } from './analyse';
 import { makeSanAndPlay, parseSan } from 'chessops/san';
 
 let root: HTMLElement;
@@ -16,6 +18,7 @@ let side: HTMLElement;
 let detail: HTMLElement;
 let evalBar: HTMLElement;
 let pendingGame: GameInput | undefined;
+let reviewColor: 'white' | 'black' | 'both' = 'white';
 
 export function mountReview(el: HTMLElement) {
   root = el;
@@ -129,6 +132,7 @@ function gameRow(g: LichessGame, me: string): HTMLElement {
 }
 
 async function runReview(g: GameInput) {
+  reviewColor = g.userColor;
   board.cg.set({ orientation: g.userColor === 'black' ? 'black' : 'white' });
   const bar = h('progress', { max: 100, value: 0 });
   clear(side).append(h('h2', {}, g.label), h('p', {}, 'Analysing with Stockfish…'), bar);
@@ -181,6 +185,17 @@ function go(i: number) {
     board.arrows([]);
     clear(detail).append(p ? h('p', { class: 'muted' }, `${p.san} · eval ${fmtEval(p.evalAfter)}`) : h('p', { class: 'muted' }, 'Use ◀ ▶ or the arrow keys. Coloured moves are your mistakes.'));
   }
+  const fen = p?.mistake ? p.fenBefore : p ? p.fenAfter : review.plies[0]?.fenBefore ?? INITIAL_FEN;
+  const panel = coachPanel({
+    getFen: () => fen,
+    student: () => (reviewColor === 'both' ? undefined : reviewColor),
+    showArrows: a => board.arrows(a),
+  });
+  detail.append(
+    h('hr'),
+    panel.el,
+    h('button', { class: 'small', onclick: () => openInAnalysis(fen, reviewColor === 'black' ? 'black' : 'white') }, '♟ Open this position on the analysis board'),
+  );
 }
 
 function setEval(cpWhite: number) {
