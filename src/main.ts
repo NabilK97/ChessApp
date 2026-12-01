@@ -2,6 +2,7 @@ import 'chessground/assets/chessground.base.css';
 import 'chessground/assets/chessground.brown.css';
 import 'chessground/assets/chessground.cburnett.css';
 import './style.css';
+import { mountOpenings } from './views/openings';
 import { h, clear } from './dom';
 import { mountReview } from './views/review';
 import { mountPlay } from './views/play';
@@ -11,6 +12,8 @@ import { fetchUserRating } from './lichess';
 
 const app = document.getElementById('app')!;
 const views: Record<string, (el: HTMLElement) => void> = { review: mountReview, play: mountPlay, puzzles: mountPuzzles, settings: mountSettings };
+
+views.openings = mountOpenings;
 
 function show(tab: string) {
   document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
