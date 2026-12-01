@@ -4,6 +4,7 @@ import { engine, whiteCp, winPct } from '../engine';
 import { explorer } from '../lichess';
 import { settings } from '../store';
 import { queueReview } from './review';
+import { coachPanel, type CoachPanel } from '../coachPanel';
 
 let board: Board;
 let history: { fen: string; uci: string; san: string }[] = [];
@@ -14,6 +15,7 @@ let thinking = false;
 let log: HTMLElement;
 let status: HTMLElement;
 let movesEl: HTMLElement;
+let coach: CoachPanel;
 let token = 0; // invalidates in-flight opponent moves after new game / takeback
 
 export function mountPlay(el: HTMLElement) {
@@ -23,6 +25,7 @@ export function mountPlay(el: HTMLElement) {
   status = h('div', { class: 'status' });
   log = h('div', { class: 'log' });
   movesEl = h('div', { class: 'moves' });
+  coach = coachPanel({ getFen: () => fenOf(board.pos), student: () => userColor, showArrows: a => board.arrows(a) });
   clear(el).append(
     h('div', { class: 'layout' },
       h('div', { class: 'boardcol' }, h('div', { class: 'boardrow' }, boardEl), status),
@@ -37,6 +40,7 @@ export function mountPlay(el: HTMLElement) {
           h('button', { onclick: resign }, 'Resign'),
         ),
         movesEl,
+        coach.el,
         h('h3', {}, 'Opponent\'s thinking'),
         log,
         h('p', { class: 'small muted' }, 'Want the real Maia neural network? Challenge the Maia bots on Lichess: ',
@@ -72,6 +76,7 @@ function setStatus(s: string) {
 }
 
 function renderMoves() {
+  coach.reset();
   clear(movesEl);
   history.forEach((m, i) => {
     if (i % 2 === 0) movesEl.append(h('span', { class: 'mvnum' }, `${i / 2 + 1}.`));
