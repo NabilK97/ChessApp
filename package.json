@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:openings": "rolldown scripts/check-openings.ts --platform node --format esm -o node_modules/.cache/check-openings.mjs && node node_modules/.cache/check-openings.mjs"
   },
   "keywords": [],
   "author": "",
